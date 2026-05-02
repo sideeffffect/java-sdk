@@ -156,6 +156,25 @@ public class DaprClientBuilder {
   }
 
   /**
+   * Build a blocking (synchronous) Dapr client for use with virtual threads.
+   *
+   * <p>All methods on the returned client block the calling thread until the
+   * sidecar responds. When called from a {@link Thread#ofVirtual() virtual thread},
+   * the carrier platform thread is freed during the wait via
+   * {@link java.util.concurrent.CompletableFuture#get()} — no platform thread is
+   * consumed during I/O.
+   *
+   * <p>The returned client owns the underlying {@link DaprClient} and closes it
+   * when {@link DaprBlockingClient#close()} is called.
+   *
+   * @return A new {@link DaprBlockingClient} instance.
+   * @see DaprBlockingClient
+   */
+  public DaprBlockingClient buildBlocking() {
+    return new DaprBlockingClientImpl(build());
+  }
+
+  /**
    * Creates an instance of the GRPC Client.
    *
    * @return the GRPC Client.
